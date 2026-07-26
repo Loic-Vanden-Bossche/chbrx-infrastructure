@@ -52,6 +52,20 @@ module "immich" {
   certificate_issuer_name = module.cert_manager.issuer_name
 }
 
+module "jellyfin" {
+  depends_on = [
+    module.storage,
+    module.nginx,
+    module.cert_manager
+  ]
+
+  source = "./jellyfin"
+
+  jellyfin_version        = var.jellyfin_version
+  nginx_ingress_class     = module.nginx.ingress_class
+  certificate_issuer_name = module.cert_manager.issuer_name
+}
+
 module "storage" {
   depends_on = [module.network]
 
@@ -73,4 +87,9 @@ module "network" {
 output "immich_url" {
   description = "Public URL of the Immich server"
   value       = module.immich.url
+}
+
+output "jellyfin_url" {
+  description = "Public URL of the Jellyfin server"
+  value       = module.jellyfin.url
 }

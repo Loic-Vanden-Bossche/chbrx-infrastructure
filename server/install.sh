@@ -18,6 +18,8 @@ sudo tee /etc/sysctl.d/k8s.conf <<EOF
 net.bridge.bridge-nf-call-iptables  = 1
 net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward                 = 1
+fs.inotify.max_user_instances       = 1024
+fs.inotify.max_user_watches         = 1048576
 EOF
 
 sudo sysctl --system
@@ -52,9 +54,9 @@ sudo apt-mark hold kubelet kubeadm kubectl
 sudo kubeadm init --kubernetes-version=v1.36.3 --skip-phases=addon/kube-proxy
 
 # 7. Initialize the Cluster
-mkdir -p $HOME/.kube
-sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config
-sudo chown $(id -u):$(id -g) $HOME/.kube/config
+mkdir -p "$HOME"/.kube
+sudo cp /etc/kubernetes/admin.conf "$HOME"/.kube/config
+sudo chown $(id -u):$(id -g) "$HOME"/.kube/config
 
 # 8. Remove the taint from the control-plane node
 kubectl taint nodes serveur-loic node-role.kubernetes.io/control-plane:NoSchedule-

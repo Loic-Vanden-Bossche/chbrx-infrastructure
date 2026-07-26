@@ -62,3 +62,14 @@ variable "immich_version" {
     error_message = "The Immich version must be a release tag such as v3.0.3."
   }
 }
+
+variable "jellyfin_version" {
+  description = "Jellyfin stable release used by the server image"
+  type        = string
+  default     = "10.11.11"
+
+  validation {
+    condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+$", var.jellyfin_version))
+    error_message = "The Jellyfin version must be a release such as 10.11.11."
+  }
+}
