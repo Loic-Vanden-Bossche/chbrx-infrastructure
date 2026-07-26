@@ -1,4 +1,4 @@
-resource "kubernetes_service" "matomo" {
+resource "kubernetes_service_v1" "matomo" {
   metadata {
     name      = "matomo"
     namespace = "analytics"

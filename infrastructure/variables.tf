@@ -40,3 +40,25 @@ variable "node_address" {
   description = "Node address for the Kubernetes cluster"
   type        = string
 }
+
+variable "immich_db_password" {
+  description = "Password for the Immich PostgreSQL database"
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.immich_db_password) >= 16 && can(regex("^[A-Za-z0-9]+$", var.immich_db_password))
+    error_message = "The Immich database password must contain at least 16 alphanumeric characters."
+  }
+}
+
+variable "immich_version" {
+  description = "Immich release tag used by the server and machine-learning images"
+  type        = string
+  default     = "v3.0.3"
+
+  validation {
+    condition     = can(regex("^v[0-9]+\\.[0-9]+\\.[0-9]+$", var.immich_version))
+    error_message = "The Immich version must be a release tag such as v3.0.3."
+  }
+}

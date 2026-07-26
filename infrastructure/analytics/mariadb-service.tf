@@ -1,4 +1,4 @@
-resource "kubernetes_service" "mariadb_headless" {
+resource "kubernetes_service_v1" "mariadb_headless" {
   metadata {
     name      = "matomo-mariadb"
     namespace = "analytics"

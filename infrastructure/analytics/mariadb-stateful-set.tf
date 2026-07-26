@@ -1,4 +1,4 @@
-resource "kubernetes_stateful_set" "mariadb" {
+resource "kubernetes_stateful_set_v1" "mariadb" {
   metadata {
     name      = "matomo-mariadb"
     namespace = "analytics"
@@ -24,7 +24,7 @@ resource "kubernetes_stateful_set" "mariadb" {
       spec {
         container {
           name  = "mariadb"
-          image = "mariadb:10.5"
+          image = "mariadb:11.8.8"
 
           port {
             container_port = 3306
@@ -34,7 +34,7 @@ resource "kubernetes_stateful_set" "mariadb" {
             name = "MYSQL_ROOT_PASSWORD"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.matomo_db.metadata[0].name
+                name = kubernetes_secret_v1.matomo_db.metadata[0].name
                 key  = "password"
               }
             }
@@ -49,7 +49,7 @@ resource "kubernetes_stateful_set" "mariadb" {
             name = "MYSQL_USER"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.matomo_db.metadata[0].name
+                name = kubernetes_secret_v1.matomo_db.metadata[0].name
                 key  = "username"
               }
             }
@@ -59,7 +59,7 @@ resource "kubernetes_stateful_set" "mariadb" {
             name = "MYSQL_PASSWORD"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.matomo_db.metadata[0].name
+                name = kubernetes_secret_v1.matomo_db.metadata[0].name
                 key  = "password"
               }
             }
@@ -81,7 +81,7 @@ resource "kubernetes_stateful_set" "mariadb" {
           name = "config-volume"
 
           config_map {
-            name = kubernetes_config_map.mariadb_config.metadata[0].name
+            name = kubernetes_config_map_v1.mariadb_config.metadata[0].name
           }
         }
       }

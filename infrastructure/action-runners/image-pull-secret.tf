@@ -1,7 +1,7 @@
-resource "kubernetes_secret" "image_pull" {
+resource "kubernetes_secret_v1" "runner_image_pull" {
   metadata {
     name      = "ghcr-creds"
-    namespace = kubernetes_namespace.chbrx.metadata[0].name
+    namespace = kubernetes_namespace_v1.actions_runner.metadata[0].name
   }
 
   type = "kubernetes.io/dockerconfigjson"

@@ -1,4 +1,6 @@
-resource "kubernetes_persistent_volume_claim" "matomo_data" {
+resource "kubernetes_persistent_volume_claim_v1" "matomo_data" {
+  wait_until_bound = false
+
   metadata {
     name      = "matomo-data"
     namespace = "analytics"

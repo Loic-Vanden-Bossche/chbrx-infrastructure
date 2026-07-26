@@ -40,24 +40,21 @@ sudo systemctl enable containerd
 
 # 5. Add Kubernetes Repository and Install Components
 sudo mkdir -p /etc/apt/keyrings
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.33/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.36/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
-echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.33/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.36/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
 
 sudo apt update
-sudo apt install -y kubelet kubeadm kubectl
+sudo apt install -y kubelet=1.36.3-1.1 kubeadm=1.36.3-1.1 kubectl=1.36.3-1.1
 sudo apt-mark hold kubelet kubeadm kubectl
 
-# 6. Initialize the Cluster
-sudo kubeadm init --pod-network-cidr=10.0.0.0/16
+# 6. Initialize the Cluster without kube-proxy; Cilium manages PodCIDRs and service routing
+sudo kubeadm init --kubernetes-version=v1.36.3 --skip-phases=addon/kube-proxy
 
 # 7. Initialize the Cluster
 mkdir -p $HOME/.kube
 sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 
-# 8. Remove the kube-proxy DaemonSet
-kubectl -n kube-system delete ds kube-proxy
-
-# 9. Remove the taint from the master node
+# 8. Remove the taint from the control-plane node
 kubectl taint nodes serveur-loic node-role.kubernetes.io/control-plane:NoSchedule-

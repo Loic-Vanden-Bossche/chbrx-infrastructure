@@ -1,11 +1,14 @@
 resource "helm_release" "loki" {
   name       = "loki"
-  namespace  = kubernetes_namespace.monitoring.metadata[0].name
+  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
   repository = "https://grafana.github.io/helm-charts"
   chart      = "loki"
-  version    = "6.29.0"
+  version    = "7.1.0"
 
   create_namespace = false
+  atomic           = true
+  cleanup_on_fail  = true
+  timeout          = 600
 
   values = [
     yamlencode({
@@ -13,6 +16,20 @@ resource "helm_release" "loki" {
 
       singleBinary = {
         replicas = 1
+        persistence = {
+          enabled      = true
+          storageClass = "local-path"
+          accessModes  = ["ReadWriteOnce"]
+          size         = "50Gi"
+        }
+      }
+
+      chunksCache = {
+        enabled = false
+      }
+
+      resultsCache = {
+        enabled = false
       }
 
       backend = {
@@ -41,7 +58,8 @@ resource "helm_release" "loki" {
         storage = {
           type = "filesystem"
           filesystem = {
-            directory = "/var/loki"
+            chunks_directory = "/var/loki/chunks"
+            rules_directory  = "/var/loki/rules"
           }
         }
 
@@ -60,20 +78,6 @@ resource "helm_release" "loki" {
           ]
         }
 
-        storageConfig = {
-          boltdb_shipper = {
-            active_index_directory = "/var/loki/index"
-            cache_location         = "/var/loki/cache"
-          }
-          tsdb_shipper = {
-            active_index_directory = "/var/loki/tsdb-index"
-            cache_location         = "/var/loki/tsdb-cache"
-          }
-          filesystem = {
-            directory = "/var/loki/chunks"
-          }
-        }
-
         compactor = {
           working_directory    = "/var/loki/compactor"
           retention_enabled    = true
@@ -86,13 +90,6 @@ resource "helm_release" "loki" {
           ingestion_rate_strategy   = "global"
         }
 
-        persistence = {
-          enabled      = true
-          storageClass = "longhorn"
-          accessModes  = ["ReadWriteOnce"]
-          size         = "50Gi"
-          mountPath    = "/var/loki"
-        }
       }
     })
   ]

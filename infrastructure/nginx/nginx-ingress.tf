@@ -2,8 +2,12 @@ resource "helm_release" "nginx_ingress" {
   name             = "ingress-nginx"
   repository       = "https://kubernetes.github.io/ingress-nginx"
   chart            = "ingress-nginx"
-  namespace        = kubernetes_namespace.nginx_ingress.metadata[0].name
+  version          = "4.15.1"
+  namespace        = kubernetes_namespace_v1.nginx_ingress.metadata[0].name
   create_namespace = false
+  atomic           = true
+  cleanup_on_fail  = true
+  timeout          = 600
 
   values = [
     yamlencode({

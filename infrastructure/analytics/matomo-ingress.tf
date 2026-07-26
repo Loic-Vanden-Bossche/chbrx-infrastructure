@@ -1,4 +1,4 @@
-resource "kubernetes_config_map" "nginx_headers" {
+resource "kubernetes_config_map_v1" "nginx_headers" {
   metadata {
     name      = "nginx-headers"
     namespace = "ingress-nginx"
@@ -19,7 +19,7 @@ resource "kubernetes_ingress_v1" "matomo" {
       "nginx.ingress.kubernetes.io/force-ssl-redirect" = "true"
       "cert-manager.io/cluster-issuer"                 = var.certificate_issuer_name
       "nginx.ingress.kubernetes.io/backend-protocol"   = "HTTP"
-      "nginx.ingress.kubernetes.io/proxy-set-headers"  = kubernetes_config_map.nginx_headers.metadata[0].name
+      "nginx.ingress.kubernetes.io/proxy-set-headers"  = kubernetes_config_map_v1.nginx_headers.metadata[0].name
     }
   }
 
@@ -41,7 +41,7 @@ resource "kubernetes_ingress_v1" "matomo" {
 
           backend {
             service {
-              name = kubernetes_service.matomo.metadata[0].name
+              name = kubernetes_service_v1.matomo.metadata[0].name
               port {
                 number = 80
               }
@@ -58,7 +58,7 @@ resource "kubernetes_ingress_v1" "test_echo" {
     name      = "echo-test"
     namespace = "default"
     annotations = {
-      "nginx.ingress.kubernetes.io/proxy-set-headers"  = kubernetes_config_map.nginx_headers.metadata[0].name
+      "nginx.ingress.kubernetes.io/proxy-set-headers"  = kubernetes_config_map_v1.nginx_headers.metadata[0].name
       "nginx.ingress.kubernetes.io/ssl-redirect"       = "true"
       "nginx.ingress.kubernetes.io/force-ssl-redirect" = "true"
       "cert-manager.io/cluster-issuer"                 = var.certificate_issuer_name

@@ -1,4 +1,4 @@
-resource "kubernetes_deployment" "matomo" {
+resource "kubernetes_deployment_v1" "matomo" {
   metadata {
     name      = "matomo"
     namespace = "analytics"
@@ -23,7 +23,7 @@ resource "kubernetes_deployment" "matomo" {
       spec {
         container {
           name  = "matomo"
-          image = "matomo:latest"
+          image = "matomo:5.12.0-apache"
 
           port {
             container_port = 80
@@ -48,7 +48,7 @@ resource "kubernetes_deployment" "matomo" {
             name = "MATOMO_DATABASE_USERNAME"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.matomo_db.metadata[0].name
+                name = kubernetes_secret_v1.matomo_db.metadata[0].name
                 key  = "username"
               }
             }
@@ -58,7 +58,7 @@ resource "kubernetes_deployment" "matomo" {
             name = "MATOMO_DATABASE_PASSWORD"
             value_from {
               secret_key_ref {
-                name = kubernetes_secret.matomo_db.metadata[0].name
+                name = kubernetes_secret_v1.matomo_db.metadata[0].name
                 key  = "password"
               }
             }
@@ -79,7 +79,7 @@ resource "kubernetes_deployment" "matomo" {
           name = "matomo-data"
 
           persistent_volume_claim {
-            claim_name = kubernetes_persistent_volume_claim.matomo_data.metadata[0].name
+            claim_name = kubernetes_persistent_volume_claim_v1.matomo_data.metadata[0].name
           }
         }
       }

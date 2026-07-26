@@ -1,4 +1,4 @@
-resource "kubernetes_config_map" "mariadb_config" {
+resource "kubernetes_config_map_v1" "mariadb_config" {
   metadata {
     name      = "mariadb-config"
     namespace = "analytics"

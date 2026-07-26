@@ -1,11 +1,14 @@
 resource "helm_release" "sonarqube" {
   name       = "sonarqube"
-  namespace  = kubernetes_namespace.monitoring.metadata[0].name
+  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
   repository = "https://SonarSource.github.io/helm-chart-sonarqube"
   chart      = "sonarqube"
-  version    = "2025.2.0" # Replace with the latest community-supported version
+  version    = "2026.4.0"
 
   create_namespace = false
+  atomic           = true
+  cleanup_on_fail  = true
+  timeout          = 900
 
   values = [
     yamlencode(
@@ -48,7 +51,7 @@ resource "helm_release" "sonarqube" {
 
         persistence = {
           enabled      = true
-          storageClass = "longhorn"
+          storageClass = "local-path"
           size         = "10Gi"
         }
       }

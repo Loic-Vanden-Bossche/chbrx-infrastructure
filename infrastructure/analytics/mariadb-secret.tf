@@ -1,4 +1,4 @@
-resource "kubernetes_secret" "matomo_db" {
+resource "kubernetes_secret_v1" "matomo_db" {
   metadata {
     name      = "matomo-db-secret"
     namespace = "analytics"

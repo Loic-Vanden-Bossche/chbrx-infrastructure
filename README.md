@@ -9,7 +9,7 @@ Ce projet contient des configurations Terraform pour déployer et gérer une inf
 
 ## Prérequis
 
-- **Terraform** version >= 1.3.0
+- **Terraform** version >= 1.15.8
 - Un compte Scaleway avec les clés d'accès configurées
 - Accès à un cluster Kubernetes et un fichier kubeconfig valide
 

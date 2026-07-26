@@ -8,9 +8,15 @@ variable "image" {
   type        = string
 }
 
-variable "image_pull_secret" {
-  description = "Name of the image pull secret"
+variable "ghcr_username" {
+  description = "GitHub username used to pull the runner image"
   type        = string
+}
+
+variable "ghcr_token" {
+  description = "GitHub token used to pull the runner image"
+  type        = string
+  sensitive   = true
 }
 
 variable "github_pat" {

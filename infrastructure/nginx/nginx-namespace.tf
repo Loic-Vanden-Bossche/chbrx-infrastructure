@@ -1,4 +1,4 @@
-resource "kubernetes_namespace" "nginx_ingress" {
+resource "kubernetes_namespace_v1" "nginx_ingress" {
   metadata {
     name = "ingress-nginx"
   }

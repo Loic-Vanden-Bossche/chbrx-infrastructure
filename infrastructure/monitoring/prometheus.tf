@@ -1,10 +1,10 @@
 resource "helm_release" "kube_prometheus_stack" {
   name      = "kube-prometheus-stack"
-  namespace = kubernetes_namespace.monitoring.metadata[0].name
+  namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
 
   repository = "https://prometheus-community.github.io/helm-charts"
   chart      = "kube-prometheus-stack"
-  version    = "71.0.0" # (or latest stable)
+  version    = "87.19.1"
 
   create_namespace = false
 

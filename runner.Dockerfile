@@ -1,9 +1,9 @@
 # Use the official ARC runner image as base
-FROM summerwind/actions-runner:latest
+FROM ghcr.io/actions/actions-runner:2.336.0
 
 USER root
 
-## Install gh and Node.js 22
+## Install gh and Node.js 24
 RUN apt-get update && \
     apt-get install -y curl gnupg && \
     # Install GitHub CLI
@@ -13,8 +13,8 @@ RUN apt-get update && \
       > /etc/apt/sources.list.d/github-cli.list && \
     apt-get update && \
     apt-get install -y gh && \
-    # Install Node.js 22
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    # Install Node.js 24
+    curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
     apt-get install -y nodejs && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
