@@ -18,12 +18,12 @@ resource "kubernetes_ingress_v1" "jellyfin" {
     ingress_class_name = var.nginx_ingress_class
 
     tls {
-      hosts       = ["jellyfin.chbrx.com"]
+      hosts       = [var.hostname]
       secret_name = "jellyfin-tls"
     }
 
     rule {
-      host = "jellyfin.chbrx.com"
+      host = var.hostname
 
       http {
         path {

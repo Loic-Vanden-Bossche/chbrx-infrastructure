@@ -25,6 +25,11 @@ resource "kubernetes_deployment_v1" "jellyfin" {
         labels = {
           "app.kubernetes.io/name" = "jellyfin"
         }
+        annotations = {
+          "checksum/abyss-init-script"    = sha256(local.abyss_init_script)
+          "checksum/enhanced-installer"   = sha256(local.enhanced_installer_script)
+          "checksum/home-defaults-script" = local.home_defaults_enabled ? sha256(local.home_defaults_script) : "disabled"
+        }
       }
 
       spec {
@@ -32,9 +37,44 @@ resource "kubernetes_deployment_v1" "jellyfin" {
           fs_group = 1000
         }
 
+        init_container {
+          name              = "enhanced-installer"
+          image             = "alpine:3.24.1"
+          image_pull_policy = "IfNotPresent"
+          command           = ["/bin/sh", "/opt/chbrx/install-enhanced.sh"]
+
+          resources {
+            requests = {
+              cpu    = "10m"
+              memory = "32Mi"
+            }
+            limits = {
+              cpu    = "200m"
+              memory = "128Mi"
+            }
+          }
+
+          security_context {
+            allow_privilege_escalation = false
+            privileged                 = false
+          }
+
+          volume_mount {
+            name       = "config"
+            mount_path = "/config"
+          }
+
+          volume_mount {
+            name       = "enhanced-installer"
+            mount_path = "/opt/chbrx/install-enhanced.sh"
+            sub_path   = "install-enhanced.sh"
+            read_only  = true
+          }
+        }
+
         container {
           name              = "jellyfin"
-          image             = "jellyfin/jellyfin:${var.jellyfin_version}"
+          image             = "lscr.io/linuxserver/jellyfin:${var.jellyfin_version}"
           image_pull_policy = "IfNotPresent"
 
           port {
@@ -45,6 +85,21 @@ resource "kubernetes_deployment_v1" "jellyfin" {
           env {
             name  = "TZ"
             value = "Europe/Paris"
+          }
+
+          env {
+            name  = "PUID"
+            value = tostring(var.puid)
+          }
+
+          env {
+            name  = "PGID"
+            value = tostring(var.pgid)
+          }
+
+          env {
+            name  = "UMASK"
+            value = "002"
           }
 
           resources {
@@ -68,8 +123,10 @@ resource "kubernetes_deployment_v1" "jellyfin" {
           }
 
           volume_mount {
-            name       = "cache"
-            mount_path = "/cache"
+            name       = "abyss-init-script"
+            mount_path = "/custom-cont-init.d/abyss-spotlight.sh"
+            sub_path   = "abyss-spotlight.sh"
+            read_only  = true
           }
 
           readiness_probe {
@@ -95,6 +152,60 @@ resource "kubernetes_deployment_v1" "jellyfin" {
           }
         }
 
+        dynamic "container" {
+          for_each = local.home_defaults_enabled ? [1] : []
+
+          content {
+            name              = "home-defaults"
+            image             = "lscr.io/linuxserver/jellyfin:${var.jellyfin_version}"
+            image_pull_policy = "IfNotPresent"
+            command           = ["/bin/sh", "/opt/chbrx/apply-home-defaults.sh"]
+
+            env {
+              name = "JELLYFIN_API_KEY"
+              value_from {
+                secret_key_ref {
+                  name = kubernetes_secret_v1.home_defaults[0].metadata[0].name
+                  key  = "api-key"
+                }
+              }
+            }
+
+            resources {
+              requests = {
+                cpu    = "5m"
+                memory = "16Mi"
+              }
+              limits = {
+                cpu    = "50m"
+                memory = "64Mi"
+              }
+            }
+
+            security_context {
+              allow_privilege_escalation = false
+              privileged                 = false
+            }
+
+            readiness_probe {
+              exec {
+                command = ["/bin/sh", "-c", "test -f /tmp/home-defaults-ready"]
+              }
+              initial_delay_seconds = 1
+              period_seconds        = 1
+              timeout_seconds       = 1
+              failure_threshold     = 120
+            }
+
+            volume_mount {
+              name       = "home-defaults-script"
+              mount_path = "/opt/chbrx/apply-home-defaults.sh"
+              sub_path   = "apply-home-defaults.sh"
+              read_only  = true
+            }
+          }
+        }
+
         volume {
           name = "config"
           persistent_volume_claim {
@@ -110,8 +221,31 @@ resource "kubernetes_deployment_v1" "jellyfin" {
         }
 
         volume {
-          name = "cache"
-          empty_dir {}
+          name = "abyss-init-script"
+          config_map {
+            name         = kubernetes_config_map_v1.abyss_init_script.metadata[0].name
+            default_mode = "0755"
+          }
+        }
+
+        volume {
+          name = "enhanced-installer"
+          config_map {
+            name         = kubernetes_config_map_v1.enhanced_installer.metadata[0].name
+            default_mode = "0555"
+          }
+        }
+
+        dynamic "volume" {
+          for_each = local.home_defaults_enabled ? [1] : []
+
+          content {
+            name = "home-defaults-script"
+            config_map {
+              name         = kubernetes_config_map_v1.home_defaults[0].metadata[0].name
+              default_mode = "0555"
+            }
+          }
         }
       }
     }

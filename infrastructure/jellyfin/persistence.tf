@@ -36,7 +36,7 @@ resource "kubernetes_persistent_volume_v1" "config" {
 
     persistent_volume_source {
       host_path {
-        path = "/mnt/HDD1/jellyfin/config"
+        path = "/mnt/HDD3/jellyfin/config"
         type = "DirectoryOrCreate"
       }
     }
@@ -94,7 +94,7 @@ resource "kubernetes_persistent_volume_v1" "media" {
 
     persistent_volume_source {
       host_path {
-        path = "/mnt/HDD1/jellyfin/media"
+        path = "/mnt/HDD3/jellyfin/media"
         type = "DirectoryOrCreate"
       }
     }

@@ -101,6 +101,7 @@ jobs:
       TF_VAR_runner_image: ${{ needs.build-and-push-runner.outputs.image_tag }}
       TF_VAR_node_address: ${{ vars.NODE_ADDRESS }}
       TF_VAR_immich_db_password: ${{ secrets.IMMICH_DB_PASSWORD }}
+      TF_VAR_jellyfin_home_defaults_api_key: ${{ secrets.JELLYFIN_HOME_DEFAULTS_API_KEY }}
 
     permissions:
       pull-requests: write
