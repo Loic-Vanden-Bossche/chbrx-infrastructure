@@ -30,9 +30,10 @@ resource "helm_release" "chbrx_runner" {
           ]
           containers = [
             {
-              name    = "runner"
-              image   = lower(var.image)
-              command = ["/home/runner/run.sh"]
+              name            = "runner"
+              image           = var.image
+              imagePullPolicy = "IfNotPresent"
+              command         = ["/home/runner/run.sh"]
             }
           ]
         }

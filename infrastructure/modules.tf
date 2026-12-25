@@ -1,3 +1,69 @@
+module "paperless" {
+  source = "./paperless"
+
+  image_version           = var.paperless_version
+  valkey_version          = var.paperless_valkey_version
+  hostname                = var.paperless_hostname
+  data_host_path          = var.paperless_data_host_path
+  node_hostname           = var.paperless_node_hostname
+  nginx_ingress_class     = module.nginx.ingress_class
+  certificate_issuer_name = module.cert_manager.issuer_name
+}
+
+output "paperless_url" {
+  description = "Public URL of Paperless-ngx"
+  value       = module.paperless.public_url
+}
+
+output "paperless_internal_url" {
+  description = "Internal Kubernetes URL of Paperless-ngx"
+  value       = module.paperless.internal_url
+}
+
+module "home_assistant" {
+  source = "./home_assistant"
+
+  image_version           = var.home_assistant_version
+  hostname                = var.home_assistant_hostname
+  data_host_path          = var.home_assistant_data_host_path
+  node_hostname           = var.home_assistant_node_hostname
+  trusted_proxies         = var.home_assistant_trusted_proxies
+  nginx_ingress_class     = module.nginx.ingress_class
+  certificate_issuer_name = module.cert_manager.issuer_name
+}
+
+output "home_assistant_url" {
+  description = "Public URL of Home Assistant"
+  value       = module.home_assistant.public_url
+}
+
+output "home_assistant_internal_url" {
+  description = "Internal Kubernetes URL of Home Assistant"
+  value       = module.home_assistant.internal_url
+}
+
+module "n8n" {
+  source = "./n8n"
+
+  image_version           = var.n8n_version
+  hostname                = var.n8n_hostname
+  data_host_path          = var.n8n_data_host_path
+  node_hostname           = var.n8n_node_hostname
+  proxy_hops              = var.n8n_proxy_hops
+  nginx_ingress_class     = module.nginx.ingress_class
+  certificate_issuer_name = module.cert_manager.issuer_name
+}
+
+output "n8n_url" {
+  description = "Public URL of the n8n editor and webhooks"
+  value       = module.n8n.public_url
+}
+
+output "n8n_internal_url" {
+  description = "Internal Kubernetes URL of n8n"
+  value       = module.n8n.internal_url
+}
+
 module "action_runners" {
   depends_on = [module.cert_manager]
 
@@ -52,30 +118,6 @@ module "immich" {
   certificate_issuer_name = module.cert_manager.issuer_name
 }
 
-module "jellyfin" {
-  depends_on = [
-    module.storage,
-    module.nginx,
-    module.cert_manager
-  ]
-
-  source = "./jellyfin"
-
-  jellyfin_version        = var.jellyfin_version
-  hostname                = var.jellyfin_hostname
-  puid                    = var.jellyfin_puid
-  pgid                    = var.jellyfin_pgid
-  home_defaults_api_key   = var.jellyfin_home_defaults_api_key
-  enhanced_version        = var.jellyfin_enhanced_version
-  enhanced_checksum       = var.jellyfin_enhanced_checksum
-  file_transform_version  = var.jellyfin_file_transformation_version
-  file_transform_checksum = var.jellyfin_file_transformation_checksum
-  tweaks_version          = var.jellyfin_tweaks_version
-  tweaks_checksum         = var.jellyfin_tweaks_checksum
-  nginx_ingress_class     = module.nginx.ingress_class
-  certificate_issuer_name = module.cert_manager.issuer_name
-}
-
 module "storage" {
   depends_on = [module.network]
 
@@ -97,157 +139,4 @@ module "network" {
 output "immich_url" {
   description = "Public URL of the Immich server"
   value       = module.immich.url
-}
-
-output "jellyfin_url" {
-  description = "Public URL of the Jellyfin server"
-  value       = module.jellyfin.url
-}
-
-module "wizarr" {
-  depends_on = [
-    module.storage,
-    module.nginx,
-    module.cert_manager
-  ]
-
-  source = "./wizarr"
-
-  image_version           = var.wizarr_version
-  hostname                = var.wizarr_hostname
-  pvc_size                = var.wizarr_pvc_size
-  storage_class_name      = var.wizarr_storage_class_name
-  puid                    = var.wizarr_puid
-  pgid                    = var.wizarr_pgid
-  nginx_ingress_class     = module.nginx.ingress_class
-  certificate_issuer_name = module.cert_manager.issuer_name
-}
-
-output "wizarr_url" {
-  description = "Public URL of the Wizarr invitation service"
-  value       = module.wizarr.public_url
-}
-
-output "wizarr_internal_url" {
-  description = "Internal Kubernetes URL of the Wizarr service"
-  value       = module.wizarr.internal_url
-}
-
-module "radarr" {
-  depends_on = [
-    module.storage,
-    module.nginx,
-    module.cert_manager
-  ]
-
-  source = "./radarr"
-
-  image_version           = var.radarr_version
-  hostname                = var.radarr_hostname
-  ingress_enabled         = var.radarr_ingress_enabled
-  config_host_path        = var.radarr_config_host_path
-  media_host_path         = var.radarr_media_host_path
-  downloads_host_path     = var.radarr_downloads_host_path
-  puid                    = var.radarr_puid
-  pgid                    = var.radarr_pgid
-  nginx_ingress_class     = module.nginx.ingress_class
-  certificate_issuer_name = module.cert_manager.issuer_name
-}
-
-module "seerr" {
-  depends_on = [
-    module.storage,
-    module.nginx,
-    module.cert_manager,
-    module.jellyfin,
-    module.radarr
-  ]
-
-  source = "./seerr"
-
-  image_version           = var.seerr_version
-  hostname                = var.seerr_hostname
-  config_host_path        = var.seerr_config_host_path
-  nginx_ingress_class     = module.nginx.ingress_class
-  certificate_issuer_name = module.cert_manager.issuer_name
-}
-
-output "radarr_url" {
-  description = "Public URL of the Radarr administration interface"
-  value       = module.radarr.public_url
-}
-
-output "radarr_internal_url" {
-  description = "Internal Kubernetes URL of Radarr"
-  value       = module.radarr.internal_url
-}
-
-output "seerr_url" {
-  description = "Public URL of the Seerr request interface"
-  value       = module.seerr.public_url
-}
-
-output "seerr_internal_url" {
-  description = "Internal Kubernetes URL of Seerr"
-  value       = module.seerr.internal_url
-}
-
-module "prowlarr" {
-  depends_on = [
-    module.storage,
-    module.nginx,
-    module.cert_manager,
-    module.radarr
-  ]
-
-  source = "./prowlarr"
-
-  image_version           = var.prowlarr_version
-  hostname                = var.prowlarr_hostname
-  ingress_enabled         = var.prowlarr_ingress_enabled
-  config_host_path        = var.prowlarr_config_host_path
-  puid                    = var.prowlarr_puid
-  pgid                    = var.prowlarr_pgid
-  nginx_ingress_class     = module.nginx.ingress_class
-  certificate_issuer_name = module.cert_manager.issuer_name
-}
-
-module "sabnzbd" {
-  depends_on = [
-    module.storage,
-    module.nginx,
-    module.cert_manager
-  ]
-
-  source = "./sabnzbd"
-
-  image_version           = var.sabnzbd_version
-  hostname                = var.sabnzbd_hostname
-  ingress_enabled         = var.sabnzbd_ingress_enabled
-  config_host_path        = var.sabnzbd_config_host_path
-  downloads_host_path     = var.radarr_downloads_host_path
-  puid                    = var.sabnzbd_puid
-  pgid                    = var.sabnzbd_pgid
-  nginx_ingress_class     = module.nginx.ingress_class
-  certificate_issuer_name = module.cert_manager.issuer_name
-}
-
-output "prowlarr_url" {
-  description = "Public URL of Prowlarr when its ingress is enabled"
-  value       = module.prowlarr.public_url
-}
-
-output "prowlarr_internal_url" {
-  description = "Internal Kubernetes URL of Prowlarr"
-  value       = module.prowlarr.internal_url
-}
-
-output "sabnzbd_url" {
-  description = "Public URL of SABnzbd when its ingress is enabled"
-  value       = module.sabnzbd.public_url
-}
-
-output "sabnzbd_internal_url" {
-  description = "Internal Kubernetes URL of SABnzbd"
-  value       = module.sabnzbd.internal_url
 }
