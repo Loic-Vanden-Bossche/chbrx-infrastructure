@@ -1,0 +1,41 @@
+services:
+  postfix:
+    image: boky/postfix:v5.2.1-debian@sha256:0632783c64183446c4edeae9092a2e015fdc0c4e8a3976bdf8878a7fc2146361
+    mem_limit: 192m
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID, KILL, SYS_CHROOT]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/bin/sh", "/test/fixture.sh"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ../postfix:/source:ro
+      - ./fixture.sh:/test/fixture.sh:ro
+      - fixture:/fixture
+      - type: volume
+        source: queue
+        target: /var/spool/postfix
+        volume:
+          nocopy: true
+    networks:
+      default:
+        aliases: [postfix.chbrx-smtp.svc.cluster.local]
+  probe:
+    image: python:3.13-alpine
+    mem_limit: 64m
+    cap_drop: [ALL]
+    user: "${TEST_UID:-1000}:${TEST_GID:-1000}"
+    read_only: true
+    command: ["python3", "-IBu", "/test.py"]
+    volumes:
+      - ./probe.py:/test.py:ro
+      - fixture:/fixture:ro
+    networks:
+      default:
+        aliases: [smtp.tem.scaleway.com]
+networks:
+  default:
+    internal: true
+volumes:
+  fixture:
+  queue:
