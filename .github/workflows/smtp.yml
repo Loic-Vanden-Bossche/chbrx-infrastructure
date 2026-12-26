@@ -1,0 +1,36 @@
+name: SMTP checks
+on:
+  pull_request:
+    paths: ['smtp/**', '.github/workflows/smtp.yml']
+  push:
+    paths: ['smtp/**', '.github/workflows/smtp.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: smtp
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.8
+      - run: terraform fmt -check -recursive
+      - name: Validate isolated plans
+        run: |
+          roots=(.)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_REF" == refs/heads/main ]]; then
+            roots+=(dns)
+          fi
+          for root in "${roots[@]}"; do
+            terraform -chdir="$root" init -input=false -backend=false -lockfile=readonly
+            terraform -chdir="$root" validate
+            terraform -chdir="$root" test
+          done
+      - name: Exercise all four listeners and temporary delivery failure
+        run: sh tests/run.sh

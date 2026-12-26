@@ -7,6 +7,8 @@ Ce projet contient des configurations Terraform pour déployer et gérer une inf
 - `init_backend/` : Configuration pour initialiser le backend Terraform.
 - `infrastructure/` : Configuration pour déployer des ressources Kubernetes et Helm.
 
+- [Relais SMTP et DNS](smtp/README.md) dans deux états Terraform dédiés, avec validation indépendante.
+
 ## Prérequis
 
 - **Terraform** version >= 1.15.8
